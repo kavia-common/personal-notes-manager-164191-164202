@@ -121,6 +121,13 @@ export MYSQL_DB="${DB_NAME}"
 export MYSQL_PORT="${DB_PORT}"
 EOF
 
+echo "Applying database schema..."
+if [ -f "schema.sql" ]; then
+    bash ./init_db.sh || { echo "Failed to apply schema.sql"; exit 1; }
+else
+    echo "schema.sql not found; skipping schema application."
+fi
+
 echo "MySQL setup complete!"
 echo "Database: ${DB_NAME}"
 echo "Root user: root (password: ${DB_PASSWORD})"
@@ -133,6 +140,12 @@ echo "To use with Node.js viewer, run: source db_visualizer/mysql.env"
 
 echo "To connect to the database, use the following command:"
 echo "$(cat db_connection.txt)"
+
+if [ -f "init_status.txt" ]; then
+    echo ""
+    echo "Initialization status:"
+    cat init_status.txt
+fi
 
 echo ""
 echo "MySQL is running in the background."
